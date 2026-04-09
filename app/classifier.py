@@ -10,7 +10,7 @@ PDF 문서 유형 판별 모듈.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import fitz  # PyMuPDF
 
@@ -19,11 +19,23 @@ from app.config import IMAGE_PAGE_THRESHOLD, TEXT_PAGE_THRESHOLD
 
 @dataclass
 class ClassifyResult:
-    doc_type: str          # "text" | "image" | "hybrid"
+    doc_type: str                       # "text" | "image" | "hybrid"
     page_count: int
     avg_text_len: float
     text_pages: int
     image_pages: int
+    page_char_counts: list[int] = field(default_factory=list)  # 페이지별 글자 수
+
+    def page_type(self, page_idx: int) -> str:
+        """0-based 페이지 인덱스로 해당 페이지 타입을 반환한다."""
+        if page_idx >= len(self.page_char_counts):
+            return "text"
+        count = self.page_char_counts[page_idx]
+        if count >= TEXT_PAGE_THRESHOLD:
+            return "text"
+        elif count <= IMAGE_PAGE_THRESHOLD:
+            return "image"
+        return "text"  # 중간값은 텍스트로 처리
 
     def __str__(self) -> str:
         return (
@@ -45,11 +57,13 @@ def classify_pdf(pdf_path: str) -> ClassifyResult:
     text_pages = 0
     image_pages = 0
     total_chars = 0
+    page_char_counts: list[int] = []
 
     for page in doc:
         text = page.get_text("text")
         char_count = len(text.strip())
         total_chars += char_count
+        page_char_counts.append(char_count)
 
         if char_count >= TEXT_PAGE_THRESHOLD:
             text_pages += 1
@@ -73,4 +87,5 @@ def classify_pdf(pdf_path: str) -> ClassifyResult:
         avg_text_len=avg,
         text_pages=text_pages,
         image_pages=image_pages,
+        page_char_counts=page_char_counts,
     )

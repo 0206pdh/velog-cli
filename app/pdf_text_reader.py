@@ -26,6 +26,14 @@ def extract_text(pdf_path: str) -> str:
     return "\n\n".join(p for p in pages if p.strip())
 
 
+def extract_page_text(pdf_path: str, page_idx: int) -> str:
+    """특정 페이지(0-based) 하나의 텍스트만 추출해 반환한다."""
+    doc = fitz.open(pdf_path)
+    text = doc[page_idx].get_text("text")
+    doc.close()
+    return _normalize(text)
+
+
 def chunk_text(text: str) -> list[str]:
     """긴 텍스트를 CHUNK_SIZE 기준으로 청크 리스트로 분할한다."""
     if len(text) <= CHUNK_SIZE:
