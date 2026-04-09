@@ -1,0 +1,11 @@
+# {{ title }}
+
+> {{ summary }}
+
+---
+
+{{ body_markdown }}
+
+---
+
+**태그**: {% for tag in tags %}#{{ tag }}{% if not loop.last %} {% endif %}{% endfor %}
