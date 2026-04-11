@@ -15,7 +15,7 @@ from app.content_merger import merge_chunk_summaries
 from app.markdown_builder import build_markdown, save_markdown
 from app.pdf_text_reader import chunk_text, extract_text
 from app.summarizer import summarize_chunk, summarize_to_velog_post
-from app.velog_publisher import create_draft
+from app.velog_publisher import VelogAuthError, VelogAPIError, create_draft
 
 console = Console()
 
@@ -40,18 +40,22 @@ def run_pipeline(pdf_path: str, publish: bool = False) -> Path:
     save_path = save_markdown(markdown, post_data.get("title", "untitled"))
     console.print(f"[bold green]  markdown saved: {save_path}[/bold green]")
 
-    draft = create_draft(
-        md_path=save_path,
-        title=post_data.get("title", "untitled"),
-        tags=post_data.get("tags", []),
-        publish=publish,
-    )
-
-    if draft:
-        action = "published" if publish else "draft created"
-        console.print(f"[bold green]  velog {action}:[/bold green] {draft.get('url_slug')}")
-    else:
-        console.print("[yellow]  VELOG_ACCESS_TOKEN not set — skipping Velog upload.[/yellow]")
+    try:
+        draft = create_draft(
+            md_path=save_path,
+            title=post_data.get("title", "untitled"),
+            tags=post_data.get("tags", []),
+            publish=publish,
+        )
+        if draft:
+            action = "published" if publish else "draft created"
+            console.print(f"[bold green]  velog {action}:[/bold green] {draft.get('url_slug')}")
+        else:
+            console.print("[yellow]  VELOG_ACCESS_TOKEN not set — skipping Velog upload.[/yellow]")
+    except VelogAuthError as e:
+        console.print(f"[yellow]  [VELOG] {e}[/yellow]")
+    except VelogAPIError as e:
+        console.print(f"[yellow]  [VELOG] 업로드 실패: {e}[/yellow]")
 
     return save_path
 
