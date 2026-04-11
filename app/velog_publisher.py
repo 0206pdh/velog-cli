@@ -43,7 +43,11 @@ def create_draft(
         publish:  True면 즉시 발행, False면 draft(기본값)
 
     Returns:
-        Velog API 응답 데이터 or None (토큰 미설정 시)
+        Velog API 응답 데이터 or None (토큰 미설정/만료 시)
+
+    Raises:
+        VelogAuthError: 토큰 만료 또는 인증 실패
+        VelogAPIError: 그 외 API 오류
     """
     if not VELOG_ACCESS_TOKEN:
         return None
@@ -76,14 +80,30 @@ def create_draft(
         headers=headers,
         timeout=30,
     )
+
+    if resp.status_code == 401:
+        raise VelogAuthError(
+            "Velog access token이 만료됐습니다.\n"
+            "  velog.io 로그인 → 개발자도구 → Application → Cookies → access_token 값 복사\n"
+            f"  ~/.velog/.env 의 VELOG_ACCESS_TOKEN 값을 교체하세요."
+        )
+
     resp.raise_for_status()
     data = resp.json()
 
     errors = data.get("errors")
     if errors:
-        raise RuntimeError(f"Velog API error: {errors}")
+        raise VelogAPIError(f"Velog API error: {errors}")
 
     return data["data"]["writePost"]
+
+
+class VelogAuthError(Exception):
+    pass
+
+
+class VelogAPIError(Exception):
+    pass
 
 
 def _make_slug(title: str) -> str:
