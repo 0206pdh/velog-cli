@@ -8,8 +8,12 @@ from dotenv import load_dotenv
 # ~/.velog/.env 고정 위치에서 로딩 (어디서 실행해도 동일하게 동작)
 VELOG_HOME = Path.home() / ".velog"
 _ENV_FILE = VELOG_HOME / ".env"
+_LOCAL_ENV_FILE = Path(__file__).parent.parent / ".env"
 
-load_dotenv(dotenv_path=_ENV_FILE)
+if _ENV_FILE.exists():
+    load_dotenv(dotenv_path=_ENV_FILE)
+elif _LOCAL_ENV_FILE.exists():
+    load_dotenv(dotenv_path=_LOCAL_ENV_FILE)
 
 OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "gpt-4o")

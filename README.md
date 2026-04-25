@@ -34,6 +34,21 @@ bash install.sh
 source ~/.bashrc
 ```
 
+```powershell
+git clone https://github.com/0206pdh/velog-cli.git
+cd velog-cli
+.\install.ps1
+.\.venv\Scripts\velog.exe --help
+```
+
+Windows에서 `.venv\Scripts` 아래에 `python.exe`, `pythonw.exe`만 있고 `pip.exe`, `velog.exe`가 없다면 가상환경이 비정상 생성된 상태다. 아래처럼 다시 만든 뒤 설치한다.
+
+```powershell
+Remove-Item -Recurse -Force .venv
+python -m venv .venv
+.\install.ps1
+```
+
 설치 후 `~/.velog/.env` 파일에 API 키를 입력한다.
 
 ```env
